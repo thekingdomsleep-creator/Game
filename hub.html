@@ -426,7 +426,17 @@
       text-align: center;
     }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
-  </style>
+  
+#balancePill { cursor: pointer; user-select: none; transition: all .2s ease; }
+#balancePill:active { transform: scale(.96); }
+#balancePill.is-real {
+  background: linear-gradient(135deg, rgba(245,158,11,.24), rgba(234,179,8,.10));
+  border-color: rgba(251,191,36,.70);
+  color: #fde68a;
+  box-shadow: 0 0 12px rgba(245,158,11,.18);
+}
+
+</style>
 </head>
 <body>
   <svg class="circuit-bg" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" fill="none">
@@ -446,7 +456,7 @@
       <div class="avatar" id="avatar">И</div>
       <div class="user-name" id="userName">Игрок</div>
       <div class="pills">
-        <div class="pill pill-usdt" id="balancePill">$ 0.00 USDT</div>
+        <div class="pill pill-usdt" id="balancePill" role="button" tabindex="0">DEMO · $ 0.00 ⇄</div>
         <div class="pill pill-star" id="ratingPill">★ 0</div>
       </div>
     </div>
@@ -458,7 +468,7 @@
       <span id="slotsCount">0 / 0</span>
     </div>
     <section class="grid" id="appsGrid" aria-label="Приложения IQ Liga"></section>
-    <p class="scroll-hint">Листайте вниз — новые игры будут появляться в свободных слотах</p>
+    <p class="scroll-hint">IQ Liga — турниры, экзамены, языки и игры</p>
   </main>
 
   <nav class="dock-wrap" aria-label="Нижнее меню">
@@ -502,7 +512,7 @@
 
   <script>
     // Минимум слотов (кратно 4): 16 = ровно 4×4, 24 = 6 рядов (чтобы сразу было что листать).
-    const MIN_SLOTS = 24;
+    const MIN_SLOTS = 12;
 
     // Встроенные SVG-иконки
     const ICONS = {
@@ -518,22 +528,32 @@
       gamepad: `<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="7" width="18" height="10" rx="5" fill="#e0e7ff" fill-opacity="0.28" stroke="#f5f3ff" stroke-width="1.6"/><path d="M8.5 10.5v3M7 12h3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="15.5" cy="11" r="0.9" fill="#fff"/><circle cx="17.5" cy="13" r="0.9" fill="#fff"/></svg>`,
       plus: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/></svg>`
     };
+Object.assign(ICONS, {
+  exam: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10l-10-5L2 10l10 5 10-5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6 12v5c0 2 3 3 6 3s6-1 6-3v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+  langs: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" fill="none" stroke="currentColor" stroke-width="2"/></svg>`,
+  vip: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18h18l-2-10-5 4-2-6-2 6-5-4-2 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`,
+  nova: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
+});
+
 
     // СПИСОК ПРИЛОЖЕНИЙ И ИГР:
     // Чтобы добавить новую игру, просто вставьте новую строку сюда:
     // { label: "Шахматы", color: "ic-rose", emoji: "♟️", url: "https://..." },
     // Доступные цвета: ic-gold, ic-purple, ic-green, ic-orange, ic-pyram, ic-cyan, ic-blue, ic-silver, ic-indigo, ic-rose
     const APPS = [
-      { label: "Турниры",        color: "ic-gold",   icon: "trophy",  sheet: "tournaments" },
-      { label: "Тренировка",     color: "ic-purple", icon: "bolt",    sheet: "practice" },
-      { label: "Кошелёк",        color: "ic-green",  icon: "wallet",  sheet: "wallet" },
-      { label: "Топ игроков",    color: "ic-orange", icon: "podium",  sheet: "top" },
-      { label: "Пирамида",       color: "ic-pyram",  icon: "pyramid", url: "" },
-      { label: "Турбо Город 3D", color: "ic-cyan",   icon: "car",     url: "" },
-      { label: "Профиль",        color: "ic-blue",   icon: "profile", sheet: "profile" },
-      { label: "Правила",        color: "ic-silver", icon: "rules",   sheet: "rules" },
-      { label: "Помощь",         color: "ic-indigo", icon: "help",    sheet: "help" }
-    ];
+  { label: "Турниры", color: "ic-gold", icon: "trophy", sheet: "tournaments" },
+  { label: "Тренировка", color: "ic-purple", icon: "bolt", sheet: "practice" },
+  { label: "Экзамен", color: "ic-indigo", icon: "exam", sheet: "exam" },
+  { label: "Языки CEFR", color: "ic-cyan", icon: "langs", sheet: "langs" },
+  { label: "VIP и Stars", color: "ic-rose", icon: "vip", sheet: "vip" },
+  { label: "Нова (ИИ)", color: "ic-blue", icon: "nova", sheet: "nova" },
+  { label: "Кошелёк", color: "ic-green", icon: "wallet", sheet: "wallet" },
+  { label: "Топ игроков", color: "ic-orange", icon: "podium", sheet: "top" },
+  { label: "Пирамида", color: "ic-pyram", icon: "pyramid", url: "https://thekingdomsleep-creator.github.io/pyramid/" },
+  { label: "Турбо Город 3D", color: "ic-cyan", icon: "car", url: "https://thekingdomsleep-creator.github.io/turbo-city/" },
+  { label: "Профиль", color: "ic-blue", icon: "profile", sheet: "profile" },
+  { label: "Помощь", color: "ic-silver", icon: "help", sheet: "help" },
+];
 
     const tg = window.Telegram?.WebApp;
     const params = new URLSearchParams(window.location.search);
@@ -569,7 +589,7 @@
     const balNum = Number(params.get("bal"));
     const ratNum = Number(params.get("rat"));
     if (Number.isFinite(balNum) && balNum >= 0) {
-      document.getElementById("balancePill").textContent = `$ ${balNum.toFixed(2)} USDT`;
+      document.getElementById("balancePill").textContent = `$ ${balNum.toFixed(2)} DEMO USDT`;
     }
     if (Number.isFinite(ratNum) && ratNum >= 0) {
       document.getElementById("ratingPill").textContent = `★ ${Math.floor(ratNum)}`;
@@ -587,8 +607,8 @@
         botAction: "practice"
       },
       wallet: {
-        title: "💰 Кошелёк USDT",
-        body: "Текущий баланс отображается в шапке.\n\nПополнение и вывод USDT TRC-20 будут подключены следующим этапом с проверкой транзакций на сервере.",
+        title: "💰 Кошелёк DEMO USDT",
+        body: "Текущий баланс отображается в шапке.\n\nПополнение и вывод DEMO USDT TRC-20 будут подключены следующим этапом с проверкой транзакций на сервере.",
         botAction: "balance"
       },
       top: {
@@ -610,6 +630,95 @@
         body: "Если турнир не запускается или возник вопрос по балансу, напишите в чат бота — все команды также продублированы в меню внизу чата."
       }
     };
+Object.assign(SHEETS, {
+  exam: {
+    title: "🎓 Экзамен (45 мин)",
+    body: "Контрольный тест с таймером на 45 минут. Подробный разбор с вашим выбором, правильным ответом и объяснением открывается только после сдачи.",
+    hubPath: "/hub",
+    btnText: "Открыть в IQ Liga Hub"
+  },
+  langs: {
+    title: "🌍 Языки и CEFR",
+    body: "4 языковых курса (English, Русский, Deutsch, O'zbek tili) по уровням CEFR и переключение языка интерфейса.",
+    hubPath: "/hub",
+    btnText: "Открыть языковой раздел"
+  },
+  vip: {
+    title: "👑 VIP и Telegram Stars",
+    body: "VIP открывает закрытую базу повышенной сложности (уровни PISA 4–6). Подключение доступно через Telegram Stars внутри IQ Liga Hub.",
+    hubPath: "/hub",
+    btnText: "Открыть VIP-раздел"
+  },
+  nova: {
+    title: "🤖 ИИ-наставник Нова",
+    body: "Нова помогает разобраться с правилами IQ Liga, VIP, счетами DEMO/REAL и разделами платформы.",
+    hubPath: "/hub",
+    btnText: "Открыть чат с Новой"
+  }
+});
+if (SHEETS.help) {
+  SHEETS.help.title = "❓ Помощь, правила и база";
+  SHEETS.help.body = "IQ Liga ориентирована на шкалы PISA (1–6) и CEFR.\n• Общая база (L1–L3) и закрытая VIP-база (L4–L6) разделены.\n• Разбор ответов доступен после сдачи.\n• Нажмите на плашку баланса вверху для переключения DEMO ⇄ REAL.\n• По вопросам и возвратам используйте /paysupport в чате с ботом.";
+}
+
+const __iqBal = {
+  mode: (function () {
+    try { return localStorage.getItem("iq_acc_mode") === "real" ? "real" : "demo"; } catch (e) { return "demo"; }
+  })(),
+  demo: 0,
+  real: 0,
+  stars: 0,
+};
+function __iqFmt(v) {
+  const n = Number(v);
+  return Number.isFinite(n) ? n.toFixed(2) : "0.00";
+}
+function __iqRenderBalances() {
+  const bp = document.getElementById("balancePill");
+  const rp = document.getElementById("ratingPill");
+  const st = Math.max(0, Math.floor(Number(__iqBal.stars) || 0));
+  if (bp) {
+    const isReal = __iqBal.mode === "real";
+    bp.classList.toggle("is-real", isReal);
+    bp.textContent = isReal
+      ? `REAL · $ ${__iqFmt(__iqBal.real)} ⇄`
+      : `DEMO · $ ${__iqFmt(__iqBal.demo)} ⇄`;
+  }
+  if (rp) {
+    rp.textContent = `★ ${st}`;
+  }
+  if (SHEETS.wallet) {
+    const cur = __iqBal.mode === "real" ? "Реальный счёт (REAL)" : "Демо-счёт (DEMO)";
+    SHEETS.wallet.title = __iqBal.mode === "real" ? "💰 Кошелёк · REAL" : "💰 Кошелёк · DEMO";
+    SHEETS.wallet.body =
+      `Выбранный счёт: ${cur}\n` +
+      `• DEMO-счёт: $ ${__iqFmt(__iqBal.demo)} DEMO USDT\n` +
+      `• REAL-счёт: $ ${__iqFmt(__iqBal.real)} USDT\n` +
+      `• Звёзды: ★ ${st}\n\n` +
+      `Нажмите на плашку баланса вверху, чтобы переключаться между DEMO и REAL.`;
+  }
+}
+function __iqUpdateBalances(p) {
+  if (!p) return;
+  __iqBal.demo = Number(p.demo_balance_usdt ?? p.balance_usdt ?? 0) || 0;
+  __iqBal.real = Number(p.real_balance_usdt ?? p.balance_real ?? p.real_usdt ?? 0) || 0;
+  __iqBal.stars = Number(p.stars_balance ?? p.stars ?? 0) || 0;
+  __iqRenderBalances();
+}
+(function () {
+  const bp = document.getElementById("balancePill");
+  if (bp) {
+    bp.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      __iqBal.mode = __iqBal.mode === "demo" ? "real" : "demo";
+      try { localStorage.setItem("iq_acc_mode", __iqBal.mode); } catch (e) {}
+      try { window.Telegram && Telegram.WebApp && Telegram.WebApp.HapticFeedback && Telegram.WebApp.HapticFeedback.selectionChanged(); } catch (e) {}
+      __iqRenderBalances();
+    });
+  }
+  __iqRenderBalances();
+})();
+
 
     const backdrop = document.getElementById("backdrop");
     const sheet = document.getElementById("sheet");
@@ -670,7 +779,21 @@
         go.className = "btn btn-primary";
         go.textContent = launchMode === "kb" ? "Открыть в чате" : "Вернуться в чат";
         go.onclick = () => triggerBotAction(data.botAction);
-        sheetActions.appendChild(go);
+        if (data.hubPath) {
+    const hb = document.createElement("button");
+    hb.className = "btn btn-primary";
+    hb.textContent = data.btnText || "Открыть модуль";
+    hb.addEventListener("click", () => {
+      const _tg = window.Telegram && Telegram.WebApp && Telegram.WebApp.initData;
+      const _h = (location.hash && location.hash.includes("tgWebAppData"))
+        ? location.hash
+        : (_tg ? "#tgWebAppData=" + encodeURIComponent(_tg) : (location.hash || ""));
+      window.location.href = API_BASE.replace(/\/+$/, "") + data.hubPath + _h;
+    });
+    sheetActions.appendChild(hb);
+  } else {
+    sheetActions.appendChild(go);
+  }
       }
 
       const close = document.createElement("button");
@@ -801,15 +924,7 @@
       if (!p) return;
 
       // Обновляем плашки баланса в шапке (ищем элементы по тексту USDT и ★)
-      document.querySelectorAll("div, span, button").forEach((el) => {
-        if (el.children.length > 0) return;
-        const txt = (el.textContent || "").trim();
-        if (txt.includes("USDT") && txt.includes("$")) {
-          el.textContent = `$ ${p.balance_usdt} USDT`;
-        } else if (txt.startsWith("★") && /^★\s*\d+$/.test(txt)) {
-          el.textContent = `★ ${p.stars_balance}`;
-        }
-      });
+      __iqUpdateBalances(p);
 
       // 2. Показываем полоску активного сбора (если есть сбор в /fund)
       if (Array.isArray(data.crowdfunds) && data.crowdfunds.length > 0) {
